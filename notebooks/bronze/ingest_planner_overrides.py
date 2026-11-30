@@ -1,3 +1,8 @@
+# Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 
 from pyspark.sql import functions as F
 
@@ -8,6 +13,8 @@ SCHEMA_PATH = OPS + "/schemas/planner_overrides"
 CHECKPOINT_PATH = OPS + "/chk/bronze_planner_overrides"
 
 TARGET_TABLE = "workspace.rp_bronze.planner_overrides"
+
+# COMMAND ----------
 
 stream = (
     spark.readStream
@@ -22,12 +29,21 @@ stream = (
         F.current_timestamp().alias("_ingest_ts")
     )
 )
+
+# COMMAND ----------
+
 query = (
     stream.writeStream
     .option("checkpointLocation", CHECKPOINT_PATH)
     .trigger(availableNow=True)
     .toTable(TARGET_TABLE)
 )
+
+query.awaitTermination()
+
+
+# COMMAND ----------
+
 
 query.awaitTermination()
 

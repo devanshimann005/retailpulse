@@ -19,7 +19,6 @@ stream = (
     .format("cloudFiles")
     .option("cloudFiles.format", "csv")
     .option("header", "true")
-    .option("cloudFiles.maxFilesPerTrigger", "50")
     .option("cloudFiles.schemaLocation", SCHEMA_PATH)
     .option("cloudFiles.inferColumnTypes", "true")
     .load(SOURCE_PATH)

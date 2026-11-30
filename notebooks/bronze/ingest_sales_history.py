@@ -1,3 +1,8 @@
+# Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 
 from pyspark.sql import functions as F
 RAW = "/Volumes/workspace/rp_landing/raw"
@@ -8,6 +13,11 @@ SCHEMA_PATH = OPS + "/schemas/sales_history"
 CHECKPOINT_PATH = OPS + "/chk/bronze_sales_history"
 
 TARGET_TABLE = "workspace.rp_bronze.sales_history"
+
+
+
+
+# COMMAND ----------
 
 stream = (
     spark.readStream
@@ -24,6 +34,9 @@ stream = (
     )
 )
 
+
+# COMMAND ----------
+
 query = (
     stream.writeStream
     .option("checkpointLocation", CHECKPOINT_PATH)
@@ -31,6 +44,10 @@ query = (
     .toTable(TARGET_TABLE)
 )
 query.awaitTermination()
+
+# COMMAND ----------
+
+
 bronze_sales_history = spark.table(TARGET_TABLE)
 
 print("Total sales history records:", bronze_sales_history.count())
