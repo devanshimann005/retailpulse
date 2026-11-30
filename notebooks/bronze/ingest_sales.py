@@ -45,8 +45,6 @@ query = (
 
 # COMMAND ----------
 
-
-
 query.awaitTermination()
 bronze_sales = spark.table(TARGET_TABLE)
 print("Total sales records:", bronze_sales.count())
