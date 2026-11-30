@@ -23,6 +23,8 @@ stream = (
     .option("cloudFiles.format", "json")
     .option("cloudFiles.schemaLocation", SCHEMA_PATH)
     .option("cloudFiles.inferColumnTypes", "true")
+    .option("cloudFiles.schemaEvolutionMode", "addNewColumns")
+    .option("rescuedDataColumn", "_rescued_data")
     .load(SOURCE_PATH)
     .select(
         "*",
