@@ -346,3 +346,6 @@ print("M2 streaming process finished")
 # MAGIC     SUM(CASE WHEN quantity <= 0 THEN 1 ELSE 0 END) AS non_positive_quantity
 # MAGIC
 # MAGIC FROM workspace.rp_silver.sales;
+
+# COMMAND ----------
+
