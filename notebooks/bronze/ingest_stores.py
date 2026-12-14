@@ -18,7 +18,12 @@ TARGET_TABLE = "workspace.rp_bronze.stores"
 # dbutils.fs.mkdirs(SCHEMA_PATH)
 # dbutils.fs.mkdirs(CHECKPOINT_PATH)
 # display(dbutils.fs.ls(SOURCE_PATH))
-stream=(spark.readStream.format("cloudFiles").option("cloudFiles.format","csv").option("cloudFiles.schemaLocation",SCHEMA_PATH).option("cloudFiles.inferColumnTypes","true").load(SOURCE_PATH).select("*",F.col("_metadata.file_path").alias("_source_file"),F.current_timestamp().alias("_ingest_ts")))
+stream=(spark.readStream.format("cloudFiles")
+        .option("cloudFiles.format","csv")
+        .option("cloudFiles.schemaLocation",SCHEMA_PATH)
+        .option("cloudFiles.inferColumnTypes","true")
+        .load(SOURCE_PATH)
+        .select("*",F.col("_metadata.file_path").alias("_source_file"),F.current_timestamp().alias("_ingest_ts")))
 query=(stream.writeStream.option("checkpointLocation",CHECKPOINT_PATH).trigger(availableNow=True).toTable(TARGET_TABLE))
 query.awaitTermination()
 
