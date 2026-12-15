@@ -3,7 +3,6 @@
 # [tool.databricks.environment]
 # environment_version = "6"
 # ///
-
 from pyspark.sql import functions as F
 RAW = "/Volumes/workspace/rp_landing/raw"
 OPS = RAW + "/ops"

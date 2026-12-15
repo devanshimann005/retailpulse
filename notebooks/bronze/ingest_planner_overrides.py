@@ -3,7 +3,6 @@
 # [tool.databricks.environment]
 # environment_version = "6"
 # ///
-
 from pyspark.sql import functions as F
 
 RAW = "/Volumes/workspace/rp_landing/raw"
@@ -51,6 +50,6 @@ bronze_planner_overrides = spark.table(TARGET_TABLE)
 
 print("Total planner override records:", bronze_planner_overrides.count())
 
-bronze_planner_overrides.show(5, truncate=False)
+# bronze_planner_overrides.show(5, truncate=False)
 
-bronze_planner_overrides.printSchema()
+# bronze_planner_overrides.printSchema()
