@@ -1,8 +1,22 @@
 # Databricks notebook source
 # MAGIC %sql
-# MAGIC SELECT *
+# MAGIC select sale_id, count(distinct(sku))
+# MAGIC from workspace.rp_bronze.sales
+# MAGIC where sale_id in (
+# MAGIC SELECT sale_id
 # MAGIC FROM workspace.rp_bronze.sales
-# MAGIC LIMIT 10;
+# MAGIC group by sale_id
+# MAGIC HAVING count(*) > 1
+# MAGIC )
+# MAGIC group by sale_id
+# MAGIC having count(distinct(sku)) > 1
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC select * from
+# MAGIC rp_bronze.sales
+# MAGIC where sale_id = 'S001-SKU0094-2026-02-21'
 
 # COMMAND ----------
 
@@ -329,23 +343,93 @@ print("M2 streaming process finished")
 
 # COMMAND ----------
 
-# MAGIC %sql
-# MAGIC SELECT
-# MAGIC     COUNT(*) AS total_silver_records,
-# MAGIC     COUNT(DISTINCT sale_id) AS unique_sale_ids,
-# MAGIC     SUM(quantity) AS total_units,
-# MAGIC
-# MAGIC     SUM(CASE WHEN sale_id IS NULL THEN 1 ELSE 0 END) AS null_sale_ids,
-# MAGIC
-# MAGIC     SUM(CASE WHEN store_id IS NULL THEN 1 ELSE 0 END) AS null_store_ids,
-# MAGIC
-# MAGIC     SUM(CASE WHEN sku IS NULL THEN 1 ELSE 0 END) AS null_skus,
-# MAGIC
-# MAGIC     SUM(CASE WHEN sale_date IS NULL THEN 1 ELSE 0 END) AS null_sale_dates,
-# MAGIC
-# MAGIC     SUM(CASE WHEN quantity <= 0 THEN 1 ELSE 0 END) AS non_positive_quantity
-# MAGIC
-# MAGIC FROM workspace.rp_silver.sales;
+# %sql
+# SELECT
+#     COUNT(*) AS total_silver_records,
+#     COUNT(DISTINCT sale_id) AS unique_sale_ids,
+#     SUM(quantity) AS total_units,
+
+#     SUM(CASE WHEN sale_id IS NULL THEN 1 ELSE 0 END) AS null_sale_ids,
+
+#     SUM(CASE WHEN store_id IS NULL THEN 1 ELSE 0 END) AS null_store_ids,
+
+#     SUM(CASE WHEN sku IS NULL THEN 1 ELSE 0 END) AS null_skus,
+
+#     SUM(CASE WHEN sale_date IS NULL THEN 1 ELSE 0 END) AS null_sale_dates,
+
+#     SUM(CASE WHEN quantity <= 0 THEN 1 ELSE 0 END) AS non_positive_quantity
+
+# FROM workspace.rp_silver.sales;
 
 # COMMAND ----------
 
+# MAGIC %md
+# MAGIC checks
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC describe history workspace.rp_silver.sales;
+
+# COMMAND ----------
+
+# DBTITLE 1,Compare silver versions
+# MAGIC %sql
+# MAGIC select count(*) from workspace.rp_silver.sales
+# MAGIC group by sale_id
+# MAGIC having count(*)>1;
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC select * from workspace.rp_silver.sales
+# MAGIC where sale_date is null;
+# MAGIC
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC select count(distinct(sale_id)) from workspace.rp_silver.sales;
+# MAGIC
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC select count(distinct(sale_id)) from workspace.rp_silver.sales_quarantine;
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC select count(distinct(sale_id)) from workspace.rp_bronze.sales;
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC describe history workspace.rp_silver.sales;
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC WITH old_data AS (
+# MAGIC     SELECT *
+# MAGIC     FROM workspace.rp_silver.sales VERSION AS OF 2
+# MAGIC ),
+# MAGIC new_data AS (
+# MAGIC     SELECT *
+# MAGIC     FROM workspace.rp_silver.sales VERSION AS OF 3
+# MAGIC )
+# MAGIC SELECT
+# MAGIC     old_data.sale_id,
+# MAGIC     old_data.quantity AS old_quantity,
+# MAGIC     new_data.quantity AS new_quantity
+# MAGIC FROM old_data
+# MAGIC JOIN new_data
+# MAGIC     ON old_data.sale_id = new_data.sale_id
+# MAGIC WHERE
+# MAGIC     NOT (old_data.quantity <=> new_data.quantity)
+# MAGIC     OR NOT (old_data.event_ts <=> new_data.event_ts);
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC alter table workspace.rp_silver.sales cluster by (sale_date,store_id); 
