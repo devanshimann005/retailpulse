@@ -1,11 +1,15 @@
 # Databricks notebook source
-# MAGIC %sql
-# MAGIC select
-# MAGIC snapshot_date,count(*) as total,
-# MAGIC count(distinct store_id) as stores
-# MAGIC from workspace.rp_bronze.stores
-# MAGIC group by snapshot_date
-# MAGIC order by snapshot_date;
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
+# %sql
+# select
+# snapshot_date,count(*) as total,
+# count(distinct store_id) as stores
+# from workspace.rp_bronze.stores
+# group by snapshot_date
+# order by snapshot_date;
 
 # COMMAND ----------
 
@@ -274,8 +278,13 @@
 # MAGIC         from sales_store s
 # MAGIC         left join workspace.rp_silver.dim_date d
 # MAGIC         on d.calendar = s.sale_date
-# MAGIC         
 # MAGIC )
+# MAGIC select * from date_look;
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC validation
 
 # COMMAND ----------
 
@@ -287,6 +296,33 @@
 # MAGIC     st.store_name,
 # MAGIC     st.region
 # MAGIC from workspace.rp_silver.sales s
+# MAGIC
 # MAGIC left join workspace.rp_silver.dim_store st
 # MAGIC     on s.store_id = st.store_id
 # MAGIC     and st.current_status = true;
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC select store_id,count(*)
+# MAGIC from workspace.rp_silver.dim_store
+# MAGIC where current_status = true
+# MAGIC group by store_id
+# MAGIC having count(*)>1;
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC select
+# MAGIC     s.sale_id,
+# MAGIC     count(st.store_id) as store_matches
+# MAGIC from workspace.rp_silver.sales s
+# MAGIC left join workspace.rp_silver.dim_store st
+# MAGIC     on s.store_id = st.store_id
+# MAGIC     and cast(s.sale_date as date) >= st.valid_from
+# MAGIC     and (
+# MAGIC         cast(s.sale_date as date) < st.valid_to
+# MAGIC         or st.valid_to is null
+# MAGIC     )
+# MAGIC group by s.sale_id
+# MAGIC having count(st.store_id) != 1;
